@@ -1,5 +1,7 @@
 # Rede Solidaria MVP
 
+**Autor:** Michel Vieira
+
 MVP de gestao de doacoes, estoque e entregas para uma associacao comunitaria. O projeto nasceu do diagnostico realizado na Experiencia Pratica 1 e foi evoluido nas experiencias seguintes.
 
 ## Problema

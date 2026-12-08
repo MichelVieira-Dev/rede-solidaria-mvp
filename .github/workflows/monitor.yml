@@ -1,0 +1,16 @@
+name: Monitor
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+jobs:
+  disponibilidade:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verificar aplicacao publica
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" https://michelvieira-dev.github.io/rede-solidaria-mvp/)
+          echo "HTTP $code"
+          test "$code" -eq 200
