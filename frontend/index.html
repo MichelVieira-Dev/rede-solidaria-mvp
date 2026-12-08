@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b3d91">
+<title>Rede Solidária - MVP</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <section id="login-screen" class="login">
+    <div class="login-card">
+      <div class="brand">Rede Solidária</div>
+      <p class="muted">Gestão de doações, estoque e entregas</p>
+      <label for="email">E-mail</label>
+      <input id="email" type="email" value="coordenacao@rede.org" autocomplete="username">
+      <label for="senha">Senha</label>
+      <input id="senha" type="password" value="RedeSolidaria#2026" autocomplete="current-password">
+      <button id="btn-login" class="primary">Entrar</button>
+      <p id="login-error" class="error" role="alert"></p>
+      <p class="hint">Demonstração: coordenacao@rede.org / RedeSolidaria#2026</p>
+    </div>
+  </section>
+
+  <section id="main-screen" class="hidden">
+    <header class="top">
+      <div>
+        <div class="brand">Rede Solidária</div>
+        <div id="user-label" class="sub"></div>
+      </div>
+      <button id="btn-logout" class="ghost" aria-label="Sair">Sair</button>
+    </header>
+
+    <nav class="tabs" aria-label="Navegação principal">
+      <button data-view="menu" class="tab active">Início</button>
+      <button data-view="entrega" class="tab">Entregas</button>
+      <button data-view="alertas" class="tab">Alertas</button>
+    </nav>
+
+    <main>
+      <section id="view-menu" class="view">
+        <h1>Olá, <span id="nome-usuario">coordenação</span></h1>
+        <p class="muted">Escolha uma ação para começar.</p>
+        <button class="primary big" data-go="entrega">📦 Registrar entrega</button>
+        <div class="grid">
+          <article class="card"><span class="ic">👨‍👩‍👧</span><b>Famílias</b><small id="kpi-familias">—</small></article>
+          <article class="card"><span class="ic">🎁</span><b>Doações</b><small id="kpi-doacoes">—</small></article>
+          <article class="card"><span class="ic">📋</span><b>Estoque</b><small id="kpi-alertas">—</small></article>
+          <article class="card"><span class="ic">📊</span><b>Relatórios</b><small id="kpi-atendimentos">—</small></article>
+        </div>
+        <div class="notice"><span>ℹ️</span><span><b>Modo offline:</b> os registros ficam no aparelho e sincronizam quando a internet voltar.</span></div>
+      </section>
+
+      <section id="view-entrega" class="view hidden">
+        <h1>Registrar entrega</h1>
+        <label for="familia">Família</label>
+        <select id="familia"></select>
+        <h2>Itens disponíveis</h2>
+        <div id="itens-entrega" class="itens"></div>
+        <div id="resumo-entrega" class="summary">Selecione os itens e confirme.</div>
+        <button id="btn-confirmar" class="primary big">Confirmar entrega</button>
+        <p id="entrega-msg" class="hint" role="status"></p>
+      </section>
+
+      <section id="view-alertas" class="view hidden">
+        <h1>Alertas e resultados</h1>
+        <div id="alertas" class="alertas"></div>
+        <h2>Resumo do mês</h2>
+        <div class="grid">
+          <article class="card"><b id="r-familias">—</b><small>famílias ativas</small></article>
+          <article class="card"><b id="r-atendimentos">—</b><small>atendimentos no mês</small></article>
+          <article class="card"><b id="r-doacoes">—</b><small>itens doados no mês</small></article>
+          <article class="card"><b id="r-alertas">—</b><small>itens em alerta</small></article>
+        </div>
+        <button id="btn-exportar" class="secondary">Exportar relatório (CSV)</button>
+        <p id="export-msg" class="hint" role="status"></p>
+      </section>
+    </main>
+  </section>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
