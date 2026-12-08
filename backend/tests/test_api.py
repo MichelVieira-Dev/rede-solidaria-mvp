@@ -79,6 +79,13 @@ def test_atendimento_item_vencido():
     assert r.status_code == 409
 
 
+def test_atendimento_familia_inexistente():
+    h = login()
+    item = client.get("/estoque", headers=h).json()[0]
+    r = client.post("/atendimentos", headers=h, json={"familia_id": 999999, "itens": [{"item_id": item["id"], "quantidade": 1}]})
+    assert r.status_code == 404
+
+
 def test_resumo():
     h = login()
     r = client.get("/relatorios/resumo", headers=h)
