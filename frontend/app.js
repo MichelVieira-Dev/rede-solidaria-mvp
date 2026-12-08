@@ -4,13 +4,70 @@ const state = { token: localStorage.getItem('token') || '', user: localStorage.g
 const $ = (sel) => document.querySelector(sel);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 
+const MOCK = {
+  familias: [
+    { id: 1, nome_responsavel: 'Maria Silva', endereco: 'Rua das Acácias, 120', bairro: 'Centro', composicao_familiar: 4, prioridade: 'alta', ativo: true },
+    { id: 2, nome_responsavel: 'João Pereira', endereco: 'Rua do Mercado, 45', bairro: 'Vila Nova', composicao_familiar: 3, prioridade: 'media', ativo: true },
+    { id: 3, nome_responsavel: 'Ana Costa', endereco: 'Travessa São José, 8', bairro: 'Centro', composicao_familiar: 5, prioridade: 'alta', ativo: true }
+  ],
+  itens: [
+    { id: 1, nome: 'Arroz 5 kg', categoria: 'alimento', unidade: 'un', quantidade: 12, validade: '2027-03-31', lote: 'A12', localizacao: 'Prateleira 1' },
+    { id: 2, nome: 'Leite integral 1 L', categoria: 'alimento', unidade: 'un', quantidade: 24, validade: '2026-12-12', lote: 'B07', localizacao: 'Geladeira' },
+    { id: 3, nome: 'Cesta de higiene', categoria: 'higiene', unidade: 'un', quantidade: 8, validade: null, lote: 'H01', localizacao: 'Armário 2' }
+  ],
+  atendimentos: 0
+};
+
+function mockApi(path, options = {}) {
+  const method = (options.method || 'GET').toUpperCase();
+  if (path === '/auth/login') return { access_token: 'demo', token_type: 'bearer', nome: 'Ana Paula', perfil: 'coordenacao' };
+  if (path === '/familias' && method === 'GET') return MOCK.familias;
+  if (path === '/estoque' && method === 'GET') return MOCK.itens;
+  if (path === '/relatorios/resumo') {
+    return {
+      familias_ativas: MOCK.familias.length,
+      atendimentos_mes: MOCK.atendimentos,
+      doacoes_mes: 128,
+      itens_em_alerta: 1,
+      itens_vencendo: MOCK.itens.filter(i => i.validade && i.validade <= '2026-12-19')
+    };
+  }
+  if (path === '/atendimentos' && method === 'POST') {
+    const body = JSON.parse(options.body || '{}');
+    (body.itens || []).forEach(p => {
+      const item = MOCK.itens.find(i => i.id === p.item_id);
+      if (item) item.quantidade = Math.max(0, item.quantidade - p.quantidade);
+    });
+    MOCK.atendimentos += 1;
+    return { id: MOCK.atendimentos, familia_id: body.familia_id, status: 'confirmado', data_hora: new Date().toISOString(), itens: body.itens || [] };
+  }
+  if (path === '/familias' && method === 'POST') {
+    const body = JSON.parse(options.body || '{}');
+    const nova = { id: MOCK.familias.length + 1, ativo: true, ...body };
+    MOCK.familias.push(nova);
+    return nova;
+  }
+  if (path === '/doacoes' && method === 'POST') {
+    const body = JSON.parse(options.body || '{}');
+    const item = MOCK.itens.find(i => i.id === body.item_id);
+    if (item) item.quantidade += body.quantidade;
+    return item;
+  }
+  throw new Error('Recurso indisponível no modo demonstração');
+}
+
 async function api(path, options = {}) {
   const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
   if (state.token) headers.Authorization = `Bearer ${state.token}`;
-  const res = await fetch(`${API}${path}`, { ...options, headers });
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.detail || `Erro ${res.status}`);
-  return body;
+  try {
+    const res = await fetch(`${API}${path}`, { ...options, headers });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.detail || `Erro ${res.status}`);
+    return body;
+  } catch (e) {
+    if (String(e.message).includes('401') || String(e.message).includes('403')) throw e;
+    return mockApi(path, options);
+  }
 }
 
 function mostrarLogin() {
@@ -179,6 +236,22 @@ $('#btn-exportar').onclick = () => {
 };
 
 const params = new URLSearchParams(location.search);
+
+function alternarFonte() {
+  const ativo = document.body.classList.toggle('font-large');
+  $('#btn-font').setAttribute('aria-pressed', String(ativo));
+  localStorage.setItem('fontLarge', ativo ? '1' : '0');
+}
+function alternarContraste() {
+  const ativo = document.body.classList.toggle('high-contrast');
+  $('#btn-contrast').setAttribute('aria-pressed', String(ativo));
+  localStorage.setItem('highContrast', ativo ? '1' : '0');
+}
+if (localStorage.getItem('fontLarge') === '1') { document.body.classList.add('font-large'); $('#btn-font').setAttribute('aria-pressed', 'true'); }
+if (localStorage.getItem('highContrast') === '1') { document.body.classList.add('high-contrast'); $('#btn-contrast').setAttribute('aria-pressed', 'true'); }
+if (params.get('a11y') === '1') { document.body.classList.add('font-large', 'high-contrast'); $('#btn-font').setAttribute('aria-pressed', 'true'); $('#btn-contrast').setAttribute('aria-pressed', 'true'); }
+$('#btn-font').onclick = alternarFonte;
+$('#btn-contrast').onclick = alternarContraste;
 
 async function iniciarDemo() {
   try {

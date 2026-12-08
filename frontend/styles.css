@@ -12,6 +12,20 @@ label { display: block; font-size: 13px; font-weight: 600; margin: 16px 0 6px; }
 input, select { width: 100%; height: 48px; border: 1px solid var(--borda); border-radius: 10px; padding: 0 12px; font-size: 15px; background: #fff; }
 button { cursor: pointer; font-family: inherit; }
 button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid #f2a900; outline-offset: 2px; }
+.a11y { display: flex; gap: 6px; align-items: center; }
+.a11y .ghost { min-width: 44px; min-height: 40px; font-weight: 700; }
+body.font-large { font-size: 118%; }
+body.high-contrast { background: #000; }
+body.high-contrast #app { background: #000; color: #fff; }
+body.high-contrast .top { background: #000; border-bottom: 2px solid #ffd400; }
+body.high-contrast .tabs { background: #000; border-color: #666; }
+body.high-contrast .tab { color: #ddd; }
+body.high-contrast .tab.active { color: #ffd400; border-bottom-color: #ffd400; }
+body.high-contrast .card, body.high-contrast .item, body.high-contrast .login-card, body.high-contrast .list { background: #111; color: #fff; border-color: #888; }
+body.high-contrast .muted, body.high-contrast .card small, body.high-contrast .item small, body.high-contrast .hint { color: #ddd; }
+body.high-contrast .primary { background: #ffd400; color: #000; }
+body.high-contrast .summary, body.high-contrast .notice { background: #222; color: #fff; border-color: #ffd400; }
+body.high-contrast input, body.high-contrast select { background: #111; color: #fff; border-color: #aaa; }
 .primary { width: 100%; height: 52px; border: 0; border-radius: 12px; background: var(--azul); color: #fff; font-size: 16px; font-weight: 700; margin-top: 18px; }
 .primary:hover { background: var(--azul-escuro); }
 .primary.big { height: 58px; font-size: 17px; margin: 16px 0; }
